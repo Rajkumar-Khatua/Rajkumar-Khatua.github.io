@@ -5,13 +5,22 @@ const projectId = 'kj3bgy2n';
 const dataset = 'production';
 
 // Sanity Portable Text Parser
-function escapeHtml(text) {
-    return text
+function escapeHtml(value) {
+    return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
+
+function safeHttpUrl(value) {
+    try {
+        const url = new URL(String(value));
+        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+    } catch {
+        return '';
+    }
 }
 
 function applyMarks(text, marks = [], markDefs = []) {
@@ -22,7 +31,8 @@ function applyMarks(text, marks = [], markDefs = []) {
         else {
             const def = markDefs.find(defItem => defItem._key === mark);
             if (def && def._type === 'link' && def.href) {
-                output = `<a href="${def.href}" target="_blank" rel="noopener noreferrer">${output}</a>`;
+                const href = safeHttpUrl(def.href);
+                if (href) output = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${output}</a>`;
             }
         }
     });
@@ -84,8 +94,9 @@ function formatDate(dateString) {
     });
 }
 
-function optimizeSanityImage(url) {
-    if (!url) return '';
+function optimizeSanityImage(value) {
+    const url = safeHttpUrl(value);
+    if (!url || !url.includes('cdn.sanity.io/')) return '';
     const separator = url.includes('?') ? '&' : '?';
     return `${url}${separator}auto=format&fit=max&w=1400`;
 }
@@ -112,8 +123,18 @@ async function build() {
     
     try {
         const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`Sanity API request failed: ${res.status} ${res.statusText}`);
+        }
+
         const data = await res.json();
-        const posts = data.result || [];
+        if (data.error) {
+            throw new Error(data.error.description || 'Sanity returned an API error.');
+        }
+        if (!Array.isArray(data.result)) {
+            throw new Error('Sanity response did not contain a valid posts array.');
+        }
+        const posts = data.result;
         
         console.log(`Found ${posts.length} case studies.`);
         
@@ -124,13 +145,16 @@ async function build() {
         
         for (const post of posts) {
             const slug = post.slug?.current;
-            if (!slug) continue;
+            if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+                console.warn('Skipping a post with a missing or invalid slug.');
+                continue;
+            }
             
             console.log(`Generating HTML for: ${slug}`);
             let html = templateHtml;
             
-            const title = post.title || 'Case Study | Rajkumar Khatua';
-            const excerpt = post.excerpt || 'Read this real-world case study on Business Intelligence consulting.';
+            const title = escapeHtml(post.title || 'Case Study | Rajkumar Khatua');
+            const excerpt = escapeHtml(post.excerpt || 'Read this case study on Business Intelligence and analytics.');
             const imageUrl = optimizeSanityImage(post.coverImage?.asset?.url) || 'https://rajkumarkhatua.me/assets/profile_image.jpg';
             const urlSlug = `https://rajkumarkhatua.me/case-study-${slug}.html`;
             
@@ -155,11 +179,11 @@ async function build() {
             if (post.clientIndustry || post.toolsUsed?.length || post.businessProblem || post.metricMoved) {
                 structuredFieldsHtml = `
                 <div class="case-study-meta" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
-                    ${post.clientIndustry ? `<div><strong>Industry:</strong> ${post.clientIndustry}</div>` : ''}
-                    ${post.toolsUsed?.length ? `<div><strong>Tools Used:</strong> ${post.toolsUsed.join(', ')}</div>` : ''}
-                    ${post.businessProblem ? `<div style="margin-top:0.5rem;"><strong>The Problem:</strong> ${post.businessProblem}</div>` : ''}
-                    ${post.metricMoved ? `<div style="margin-top:0.5rem; color: var(--accent); font-weight:600;"><strong>Result:</strong> ${post.metricMoved}</div>` : ''}
-                    ${post.liveDemoUrl ? `<div style="margin-top:1rem;"><a href="${post.liveDemoUrl}" target="_blank" class="btn-dark" style="display:inline-block; padding: 0.5rem 1rem; font-size: 0.9rem;">View Live Demo <i data-lucide="external-link" style="width:14px;"></i></a></div>` : ''}
+                    ${post.clientIndustry ? `<div><strong>Industry:</strong> ${escapeHtml(post.clientIndustry)}</div>` : ''}
+                    ${post.toolsUsed?.length ? `<div><strong>Tools Used:</strong> ${post.toolsUsed.map(escapeHtml).join(', ')}</div>` : ''}
+                    ${post.businessProblem ? `<div style="margin-top:0.5rem;"><strong>The Problem:</strong> ${escapeHtml(post.businessProblem)}</div>` : ''}
+                    ${post.metricMoved ? `<div style="margin-top:0.5rem; color: var(--accent); font-weight:600;"><strong>Result:</strong> ${escapeHtml(post.metricMoved)}</div>` : ''}
+                    ${safeHttpUrl(post.liveDemoUrl) ? `<div style="margin-top:1rem;"><a href="${escapeHtml(safeHttpUrl(post.liveDemoUrl))}" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:inline-block; padding: 0.5rem 1rem; font-size: 0.9rem;">View Live Demo <i data-lucide="external-link" style="width:14px;"></i></a></div>` : ''}
                 </div>`;
             }
             
@@ -218,7 +242,8 @@ ${sitemapUrls.join('\n')}
         console.log("Done! Run this script every time you publish a new case study.");
         
     } catch (err) {
-        console.error("Build failed:", err);
+        console.error('Build failed:', err);
+        process.exitCode = 1;
     }
 }
 
