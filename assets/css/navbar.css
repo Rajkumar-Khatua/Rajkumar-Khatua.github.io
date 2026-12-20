@@ -508,26 +508,33 @@
 }
 
 /* --- Footer Socials --- */
-.footer-links {
+.footer-links,
+.footer-socials {
   display: flex;
   gap: 1.25rem;
   align-items: center;
 }
 
-.footer-link-icon {
-  color: var(--text2);
-  transition: all 0.3s ease;
+.footer-link-icon,
+.social-icon {
+  color: rgba(255, 255, 255, 0.55);
+  transition: all 0.25s ease;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
-.footer-link-icon:hover {
-  color: var(--accent);
-  transform: translateY(-3px);
+.footer-link-icon:hover,
+.social-icon:hover {
+  color: var(--accent, #c8a96e);
+  transform: translateY(-2px);
 }
 
-.footer-link-icon svg {
-  width: 22px;
-  height: 22px;
+.footer-link-icon svg,
+.social-icon svg {
+  width: 21px;
+  height: 21px;
 }
 
 /* --- Services Dropdown (Desktop & Mobile) --- */
