@@ -169,29 +169,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const useCustomCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
         if (useCustomCursor) {
-            let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+            let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100, cursorVisible = false;
             document.addEventListener('mousemove', (e) => {
                 mouseX = e.clientX;
                 mouseY = e.clientY;
+                if (!cursorVisible) {
+                    cursorVisible = true;
+                    ringX = mouseX;
+                    ringY = mouseY;
+                    cursor.style.opacity = '1';
+                    cursorRing.style.opacity = '1';
+                }
                 cursor.style.left = mouseX + 'px';
                 cursor.style.top = mouseY + 'px';
             });
             function animateRing() {
-                ringX += (mouseX - ringX) * 0.12;
-                ringY += (mouseY - ringY) * 0.12;
-                cursorRing.style.left = ringX + 'px';
-                cursorRing.style.top = ringY + 'px';
+                if (cursorVisible) {
+                    ringX += (mouseX - ringX) * 0.12;
+                    ringY += (mouseY - ringY) * 0.12;
+                    cursorRing.style.left = ringX + 'px';
+                    cursorRing.style.top = ringY + 'px';
+                }
                 requestAnimationFrame(animateRing);
             }
             animateRing();
 
             // Delegate hover events for performance
             document.addEventListener('mouseover', (e) => {
-                const target = e.target.closest('a, button, .service-card, .project-card, .t-card, .exp-card, .hl-card, .photo-frame, .about-photo-wrap, .error-btn');
+                const target = e.target.closest('a, button, .service-card, .project-card, .t-card, .exp-card, .hl-card, .photo-frame, .about-photo-wrap, .error-btn, .svc-card, .svc-crosslink');
                 if (target) cursorRing.classList.add('hover');
             });
             document.addEventListener('mouseout', (e) => {
-                const target = e.target.closest('a, button, .service-card, .project-card, .t-card, .exp-card, .hl-card, .photo-frame, .about-photo-wrap, .error-btn');
+                const target = e.target.closest('a, button, .service-card, .project-card, .t-card, .exp-card, .hl-card, .photo-frame, .about-photo-wrap, .error-btn, .svc-card, .svc-crosslink');
                 if (target) cursorRing.classList.remove('hover');
             });
         } else {
@@ -256,10 +265,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 closeBanner();
             });
 
-            rejectBtn.addEventListener('click', () => {
-                localStorage.setItem('cookieConsent', 'rejected');
-                closeBanner();
-            });
+            const rejectBtn = document.getElementById('cookieRejectBtn');
+            if (rejectBtn) {
+                rejectBtn.addEventListener('click', () => {
+                    localStorage.setItem('cookieConsent', 'rejected');
+                    closeBanner();
+                });
+            }
 
             function closeBanner() {
                 cookieBanner.style.opacity = '0';

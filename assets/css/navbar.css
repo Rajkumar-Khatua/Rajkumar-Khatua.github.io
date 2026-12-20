@@ -165,7 +165,7 @@
       position: fixed;
       inset: 0;
       background: rgba(13, 27, 42, 0.5);
-      z-index: 8999;
+      z-index: 10001;
       backdrop-filter: blur(2px);
     }
 
@@ -264,7 +264,7 @@
         padding: 0;
         transform: translateX(100%);
         transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
-        z-index: 9000;
+        z-index: 10002;
         overflow-y: auto;
       }
 
@@ -469,14 +469,21 @@
   transform: translateY(-2px);
 }
 
-.cursor { width: 6px; height: 6px; background: #c8a96e; box-shadow: 0 0 8px rgba(200,169,110,0.7); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10001; transition: width 0.3s ease, height 0.3s ease; top: -100px; left: -100px; }
+.cursor { width: 6px; height: 6px; background: #c8a96e; box-shadow: 0 0 8px rgba(200,169,110,0.7); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10005; opacity: 0; transition: width 0.3s ease, height 0.3s ease, opacity 0.2s ease; top: -100px; left: -100px; }
 
-.cursor-ring { width: 30px; height: 30px; border: 1.5px solid rgba(200,169,110,0.45); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000; transform: translate(-50%, -50%); transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, background 0.3s ease; top: -100px; left: -100px; }
+.cursor-ring { width: 30px; height: 30px; border: 1.5px solid rgba(200,169,110,0.45); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10004; opacity: 0; transform: translate(-50%, -50%); transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, background 0.3s ease, opacity 0.2s ease; top: -100px; left: -100px; }
 
 .cursor-ring.hover { width: 50px; height: 50px; border-color: #c8a96e; background: rgba(200,169,110,0.06); }
 
 @media (hover: hover) and (pointer: fine) {
   * { cursor: none; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor,
+  .cursor-ring {
+    display: none !important;
+  }
 }
 
 /* --- Mobile Overrides for Cookie Banner --- */
