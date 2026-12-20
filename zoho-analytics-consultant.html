@@ -144,11 +144,11 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="assets/site.css?v=16" />
-  <link rel="stylesheet" href="assets/css/navbar.css?v=11" />
+  <link rel="stylesheet" href="assets/css/navbar.css?v=12" />
   <link rel="stylesheet" href="assets/css/service.css?v=2" />
   <script>(function(){ try { localStorage.removeItem('theme'); } catch(e){} if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.setAttribute('data-theme', 'dark'); } else { document.documentElement.removeAttribute('data-theme'); } })();</script>
   <script src="https://unpkg.com/lucide@0.292.0"></script>
-  <script src="assets/js/navbar.js?v=2"></script>
+  <script src="assets/js/navbar.js?v=3"></script>
 </head>
 
 <body>
@@ -160,7 +160,15 @@
       <a href="index.html#hero" class="nav-logo">RK<span>.</span></a>
 
       <ul class="nav-links">
-        <li><a href="index.html#services" class="nav-item">Services</a></li>
+        <li class="nav-dropdown">
+        <a href="index.html#services" class="nav-item nav-dropdown-toggle" aria-haspopup="true">Services <i data-lucide="chevron-down" class="nav-dropdown-chevron"></i></a>
+        <ul class="nav-dropdown-menu" aria-label="Services submenu">
+          <li><a href="zoho-analytics-consultant.html" class="nav-item">Zoho Analytics Consulting<span class="nav-dropdown-sub">Data models, SQL &amp; dashboards</span></a></li>
+          <li><a href="zoho-books-xero-financial-analytics.html" class="nav-item">Zoho Books &amp; Xero Analytics<span class="nav-dropdown-sub">Multi-currency P&amp;L, AR &amp; VAT/GST</span></a></li>
+          <li><a href="power-bi-developer.html" class="nav-item">Power BI Development<span class="nav-dropdown-sub">DAX, Power Query &amp; SQL models</span></a></li>
+          <li><a href="index.html#services">All Services Overview<span class="nav-dropdown-sub">Explore full BI consulting scope</span></a></li>
+        </ul>
+      </li>
         <li><a href="index.html#problems" class="nav-item">Problems</a></li>
         <li><a href="index.html#framework" class="nav-item">Framework</a></li>
         <li><a href="index.html#projects" class="nav-item">Projects</a></li>
@@ -188,7 +196,14 @@
     </div>
 
     <ul class="mobile-menu-links">
-      <li><a href="index.html#services" class="nav-item">Services</a></li>
+      <li>
+        <a href="index.html#services" class="nav-item">Services</a>
+        <ul class="mobile-submenu">
+          <li><a href="zoho-analytics-consultant.html">Zoho Analytics Consulting</a></li>
+          <li><a href="zoho-books-xero-financial-analytics.html">Zoho Books &amp; Xero Analytics</a></li>
+          <li><a href="power-bi-developer.html">Power BI Development</a></li>
+        </ul>
+      </li>
       <li><a href="index.html#problems" class="nav-item">Problems I Solve</a></li>
       <li><a href="index.html#framework" class="nav-item">Framework</a></li>
       <li><a href="index.html#projects" class="nav-item">Projects</a></li>

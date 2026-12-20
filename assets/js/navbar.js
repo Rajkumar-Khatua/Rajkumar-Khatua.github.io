@@ -90,6 +90,23 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
+        // Desktop Dropdown Keyboard/Touch Support
+        document.querySelectorAll('.nav-dropdown').forEach(dd => {
+            const trigger = dd.querySelector('.nav-dropdown-toggle');
+            if (!trigger) return;
+            dd.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    dd.classList.remove('open');
+                    trigger.blur();
+                }
+            });
+        });
+        document.addEventListener('click', (e) => {
+            document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
+                if (!dd.contains(e.target)) dd.classList.remove('open');
+            });
+        });
+
         // Device Theme Matching Logic (Device Default)
         const htmlEl = document.documentElement;
         try { localStorage.removeItem('theme'); } catch(e){}
