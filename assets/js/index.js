@@ -323,18 +323,6 @@ function syncNavbarPosition() {
 }
 
 if (urgencyStrip) {
-  const nyExpires = urgencyStrip.getAttribute('data-ny-expires');
-  if (nyExpires && Date.now() >= Date.parse(nyExpires)) {
-    urgencyStrip.classList.remove('urgency-ny2027');
-    const urgencyText = document.getElementById('urgencyText');
-    const urgencyLink = document.getElementById('urgencyLink');
-    if (urgencyText) {
-      urgencyText.innerHTML = '&#9889; Limited availability &mdash; <strong>1 project slot open this quarter</strong>';
-    }
-    if (urgencyLink) {
-      urgencyLink.innerHTML = 'Book Your Audit &rarr;';
-    }
-  }
   if (sessionStorage.getItem('urgencyDismissed')) {
     urgencyStrip.classList.add('hidden');
     if (navbarEl) {

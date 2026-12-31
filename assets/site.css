@@ -2624,11 +2624,123 @@ body:has(.sticky-cta) .scroll-to-top {
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 .urgency-strip.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-.urgency-strip.urgency-ny2027 {
-  background: linear-gradient(90deg, #0d1b2a 0%, #152b44 50%, #0d1b2a 100%);
-  border-bottom: 1px solid rgba(200,169,110,0.75);
-}
 .urgency-strip strong { color: #c8a96e; }
+
+/* ── Temporary New Year 2027 Hero Accent (remove Jan 8, 2027) ── */
+.ny2027-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ny2027-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #a9833a;
+  background: linear-gradient(
+    110deg,
+    rgba(200, 169, 110, 0.08) 0%,
+    rgba(200, 169, 110, 0.22) 48%,
+    rgba(200, 169, 110, 0.08) 100%
+  );
+  background-size: 220% 100%;
+  border: 1px solid rgba(200, 169, 110, 0.42);
+  border-radius: 999px;
+  padding: 0.36rem 0.9rem;
+  margin-bottom: 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+  animation: ny2027Shimmer 5.5s ease-in-out infinite, ny2027FadeUp 0.9s ease both;
+}
+
+.ny2027-greeting strong {
+  color: #0d1b2a;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .ny2027-greeting {
+  color: #e4c686;
+  border-color: rgba(228, 198, 134, 0.42);
+  background: linear-gradient(
+    110deg,
+    rgba(228, 198, 134, 0.08) 0%,
+    rgba(228, 198, 134, 0.22) 48%,
+    rgba(228, 198, 134, 0.08) 100%
+  );
+  background-size: 220% 100%;
+}
+
+[data-theme="dark"] .ny2027-greeting strong {
+  color: #fff6df;
+}
+
+.ny2027-star {
+  display: inline-block;
+  color: #c8a96e;
+  font-size: 0.86rem;
+  animation: ny2027Pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes ny2027Shimmer {
+  0%, 100% { background-position: 100% 50%; }
+  50% { background-position: 0% 50%; }
+}
+
+@keyframes ny2027Pulse {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+  50% { transform: scale(1.2) rotate(12deg); opacity: 1; }
+}
+
+@keyframes ny2027FadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#hero.hero-ny2027::after {
+  content: '';
+  position: absolute;
+  top: -12%;
+  right: 4%;
+  width: 44vw;
+  max-width: 560px;
+  height: 44vw;
+  max-height: 560px;
+  background: radial-gradient(circle, rgba(200, 169, 110, 0.14) 0%, rgba(200, 169, 110, 0.04) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+  animation: ny2027Glow 7s ease-in-out infinite;
+}
+
+@keyframes ny2027Glow {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .ny2027-greeting {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    padding: 0.32rem 0.75rem;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny2027-greeting,
+  .ny2027-star,
+  #hero.hero-ny2027::after {
+    animation: none;
+  }
+}
 .urgency-link {
   color: #c8a96e; text-decoration: none; font-weight: 600; font-size: 0.82rem;
   border-bottom: 1px solid transparent; transition: border-color 0.2s; white-space: nowrap;
