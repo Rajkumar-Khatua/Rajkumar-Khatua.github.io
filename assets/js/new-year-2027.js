@@ -67,38 +67,53 @@
     };
   }
 
-  // Refined minimal starburst sparks in peripheral sky area
+  // Refined minimal starburst sparks in peripheral sky area or directly at click/tap coordinates
   const bursts = [];
-  function spawnBurst() {
-    // Keep bursts tasteful and mostly around outer/upper regions away from dense body text
+  function spawnBurst(customX, customY, interactive = false) {
+    // Keep ambient bursts around outer/upper regions away from dense body text
     const rightSide = Math.random() < 0.68;
-    const cx = rightSide
-      ? width * (0.56 + Math.random() * 0.36)
-      : width * (0.08 + Math.random() * 0.22);
-    const cy = height * (0.14 + Math.random() * 0.36);
-    const rays = 14 + Math.floor(Math.random() * 8);
-    const maxRadius = 42 + Math.random() * 44;
+    const cx = typeof customX === 'number'
+      ? customX
+      : (rightSide
+          ? width * (0.56 + Math.random() * 0.36)
+          : width * (0.08 + Math.random() * 0.22));
+    const cy = typeof customY === 'number'
+      ? customY
+      : height * (0.14 + Math.random() * 0.36);
+    const rays = interactive
+      ? 22 + Math.floor(Math.random() * 8)
+      : 14 + Math.floor(Math.random() * 8);
+    const maxRadius = interactive
+      ? 68 + Math.random() * 52
+      : 42 + Math.random() * 44;
     const color = pickGold();
 
     const particles = [];
     for (let i = 0; i < rays; i++) {
       const angle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.14;
-      const dist = maxRadius * (0.65 + Math.random() * 0.45);
+      const dist = maxRadius * (0.62 + Math.random() * 0.48);
       particles.push({
         angle,
         dist,
-        size: 1.1 + Math.random() * 1.2,
-        innerLag: 0.45 + Math.random() * 0.2
+        size: (interactive ? 1.5 : 1.1) + Math.random() * 1.4,
+        innerLag: 0.42 + Math.random() * 0.22,
+        isSpark: interactive && i % 3 === 0
       });
+    }
+
+    // Keep concurrent bursts capped for smooth 60fps performance
+    if (bursts.length >= 10) {
+      bursts.shift();
     }
 
     bursts.push({
       cx,
       cy,
       age: 0,
-      duration: 2.3 + Math.random() * 0.7,
+      duration: interactive ? 1.85 + Math.random() * 0.55 : 2.3 + Math.random() * 0.7,
       maxRadius,
       color,
+      interactive,
       particles
     });
   }
@@ -145,7 +160,7 @@
       ctx.fill();
     }
 
-    // 2. Minimalist champagne-gold starbursts
+    // 2. Minimalist champagne-gold starbursts (ambient + interactive)
     burstTimer -= dt;
     if (burstTimer <= 0 && bursts.length < 2) {
       spawnBurst();
@@ -162,14 +177,29 @@
       }
 
       const expand = easeOutCubic(p);
-      const fade = p < 0.22 ? p / 0.22 : Math.pow(1 - (p - 0.22) / 0.78, 1.5);
-      const baseAlpha = (isDark() ? 0.58 : 0.48) * fade;
+      const fade = p < 0.18 ? p / 0.18 : Math.pow(1 - (p - 0.18) / 0.82, 1.45);
+      const baseAlpha = (b.interactive
+        ? (isDark() ? 0.88 : 0.78)
+        : (isDark() ? 0.58 : 0.48)) * fade;
+
+      // Soft initial champagne flash on interactive click/tap bursts
+      if (b.interactive && p < 0.28) {
+        const flashAlpha = (1 - p / 0.28) * (isDark() ? 0.55 : 0.42);
+        const flashGrad = ctx.createRadialGradient(b.cx, b.cy, 0, b.cx, b.cy, b.maxRadius * 0.48 * expand);
+        flashGrad.addColorStop(0, `rgba(255, 248, 224, ${flashAlpha.toFixed(3)})`);
+        flashGrad.addColorStop(0.45, `rgba(${b.color}, ${(flashAlpha * 0.5).toFixed(3)})`);
+        flashGrad.addColorStop(1, `rgba(${b.color}, 0)`);
+        ctx.fillStyle = flashGrad;
+        ctx.beginPath();
+        ctx.arc(b.cx, b.cy, b.maxRadius * 0.48 * expand, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Soft central ring pulse
-      ctx.strokeStyle = `rgba(${b.color}, ${(baseAlpha * 0.28).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = `rgba(${b.color}, ${(baseAlpha * 0.34).toFixed(3)})`;
+      ctx.lineWidth = b.interactive ? 1.2 : 0.85;
       ctx.beginPath();
-      ctx.arc(b.cx, b.cy, b.maxRadius * 0.52 * expand, 0, Math.PI * 2);
+      ctx.arc(b.cx, b.cy, b.maxRadius * (b.interactive ? 0.62 : 0.52) * expand, 0, Math.PI * 2);
       ctx.stroke();
 
       // Delicate radiating hairline trails + sparkling tips
@@ -177,24 +207,31 @@
         const pt = b.particles[j];
         const tipDist = pt.dist * expand;
         const tailDist = pt.dist * Math.max(0, expand * pt.innerLag - 0.06);
-        const drop = p * p * 12; // subtle gravity arc
+        const drop = p * p * (b.interactive ? 22 : 12);
 
         const x1 = b.cx + Math.cos(pt.angle) * tailDist;
-        const y1 = b.cy + Math.sin(pt.angle) * tailDist + drop * 0.4;
+        const y1 = b.cy + Math.sin(pt.angle) * tailDist + drop * 0.35;
         const x2 = b.cx + Math.cos(pt.angle) * tipDist;
         const y2 = b.cy + Math.sin(pt.angle) * tipDist + drop;
 
-        ctx.strokeStyle = `rgba(${b.color}, ${(baseAlpha * 0.65).toFixed(3)})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(${b.color}, ${(baseAlpha * 0.72).toFixed(3)})`;
+        ctx.lineWidth = b.interactive ? 1.25 : 1;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
 
-        ctx.fillStyle = `rgba(${b.color}, ${Math.min(1, baseAlpha * 1.15).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${b.color}, ${Math.min(1, baseAlpha * 1.25).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(x2, y2, pt.size * (1 - p * 0.35), 0, Math.PI * 2);
+        ctx.arc(x2, y2, pt.size * (1 - p * 0.32), 0, Math.PI * 2);
         ctx.fill();
+
+        if (pt.isSpark && p > 0.15) {
+          ctx.fillStyle = `rgba(255, 248, 224, ${(baseAlpha * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x2, y2, pt.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -207,10 +244,22 @@
     motes.push(createMote(true));
   }
 
-  // Trigger one soft opening burst shortly after hero loads
+  // Trigger a soft opening burst shortly after hero loads
   setTimeout(() => {
     if (bursts.length === 0) spawnBurst();
-  }, 600);
+  }, 500);
+
+  // Blast fireworks directly where the user clicks or taps in the hero
+  hero.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest('a, button, input, textarea, select, label')) return;
+    const rect = hero.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spawnBurst(x, y, true);
+  });
+
+  // Expose tiny read-only count for debugging/QA if needed
+  window.__ny2027ActiveBursts = () => bursts.length;
 
   let resizeTimer;
   window.addEventListener('resize', () => {
