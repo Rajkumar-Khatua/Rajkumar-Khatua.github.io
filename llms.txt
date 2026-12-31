@@ -1,0 +1,30 @@
+# Rajkumar Khatua — Zoho Analytics Specialist, BI & Power BI Consultant
+
+> Independent Business Intelligence consultant building executive dashboards, SQL data models, and automated reporting systems across the Zoho ecosystem (Zoho Analytics, CRM, Books, Projects, Desk, Inventory, People, Creator), Power BI, Xero, and 500+ cloud data sources. Serving clients worldwide from Kolkata, India.
+
+## Core Services
+- [Zoho Analytics Consulting](https://rajkumarkhatua.me/zoho-analytics-consultant.html): End-to-end Zoho Analytics architecture, SQL query tables, cross-app data modeling, KPI design, and automated executive dashboards.
+- [Zoho Books & Xero Financial Analytics](https://rajkumarkhatua.me/zoho-books-xero-financial-analytics.html): Multi-currency P&L, cash flow visibility, AR aging, draft billing pipeline, customer payment behavior, and VAT/GST analytics.
+- [Power BI Development](https://rajkumarkhatua.me/power-bi-developer.html): DAX modeling, Power Query ETL pipelines, SQL semantic layers, and executive-ready Power BI dashboards for global teams.
+
+## Case Studies & Proof of Work
+- [All Case Studies](https://rajkumarkhatua.me/blog.html)
+- [Sales Performance Analytics in Power BI (Global E-Commerce)](https://rajkumarkhatua.me/case-study-turning-raw-transactional-data-executive-ready-power-bi-solution.html)
+- [Zoho Books Financial Visibility in Zoho Analytics](https://rajkumarkhatua.me/case-study-zoho-books-financial-visibility-zoho-analytics.html)
+- [Executive Sales Dashboard with Zoho CRM & Zoho Analytics](https://rajkumarkhatua.me/case-study-building-an-executive-sales-dashboard-using-zoho-crm-and-zoho-analytics.html)
+- [Spotting Project Risk Before It Hurts Profit in Zoho Analytics](https://rajkumarkhatua.me/case-study-a-zoho-analytics-dashboard-to-spot-project-risk-before-it-hurts-profit.html)
+- [Zoho Workforce ROI System](https://rajkumarkhatua.me/case-study-zoho-workforce-roi-system.html)
+- [Automating Employee Performance Evaluation with Zoho](https://rajkumarkhatua.me/case-study-zoho-hr-performance-dashboard-case-study.html)
+- [Connecting AI to Zoho Analytics Data](https://rajkumarkhatua.me/case-study-your-zoho-analytics-data-is-there-your-ai-cannot-touch-it-yet.html)
+- [Zoho Desk KB Automation with MCP](https://rajkumarkhatua.me/case-study-zoho-desk-kb-automation-mcp-bulk-article-creation.html)
+
+## Markets Served
+United States, United Kingdom, Canada, Australia, United Arab Emirates, Singapore, Switzerland, Germany, Netherlands, Ireland, Saudi Arabia, Qatar, New Zealand, Sweden, and India (100% remote delivery).
+
+## Contact & Booking
+- Website: https://rajkumarkhatua.me/
+- Book a Free 30-Min Architecture Audit: https://cal.com/rajkumarkhatua/free-audit
+- Email: work.rajkumarkhatua@gmail.com
+- LinkedIn: https://www.linkedin.com/in/rajkumarkhatua/
+- Upwork: https://www.upwork.com/freelancers/~01b8774d4536db4cd3
+- GitHub: https://github.com/Rajkumar-Khatua

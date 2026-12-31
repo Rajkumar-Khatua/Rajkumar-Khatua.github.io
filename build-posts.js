@@ -29,6 +29,47 @@ function toIsoDate(dateString) {
     return d.toISOString().split('T')[0];
 }
 
+function sanitizeLinkHref(href) {
+    if (!href) return null;
+    if (href.startsWith('/') || href.startsWith('#')) return href;
+    try {
+        const parsed = new URL(href);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:') {
+            return parsed.href;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function isInternalHref(href) {
+    if (!href || href.startsWith('/') || href.startsWith('#')) return true;
+    try {
+        const parsed = new URL(href);
+        return parsed.hostname === 'rajkumarkhatua.me' || parsed.hostname === 'www.rajkumarkhatua.me';
+    } catch (e) {
+        return false;
+    }
+}
+
+function buildMetaTitle(rawTitle = 'Case Study', suffix = ' | Rajkumar Khatua', maxLen = 65) {
+    const clean = String(rawTitle).replace(/\s+/g, ' ').trim();
+    if (clean.length + suffix.length <= maxLen) return `${clean}${suffix}`;
+    if (clean.length <= maxLen) return clean;
+    const cut = clean.slice(0, maxLen - 1);
+    const lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > 35 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:\-–—]+$/, '') + '…';
+}
+
+function getSanityImageDimensions(url, maxWidth = 1400) {
+    const match = String(url || '').match(/-(\d+)x(\d+)\.(?:png|jpe?g|webp|gif|avif)/i);
+    if (!match) return null;
+    const origW = Number(match[1]);
+    const origH = Number(match[2]);
+    if (!origW || !origH) return null;
+    if (origW <= maxWidth) return { width: origW, height: origH };
+    return { width: maxWidth, height: Math.round((origH * maxWidth) / origW) };
+}
+
 function applyMarks(text, marks = [], markDefs = []) {
     let output = escapeHtml(text);
     marks.forEach(mark => {
@@ -37,7 +78,11 @@ function applyMarks(text, marks = [], markDefs = []) {
         else {
             const def = markDefs.find(defItem => defItem._key === mark);
             if (def && def._type === 'link' && def.href) {
-                output = `<a href="${escapeHtml(def.href)}" target="_blank" rel="noopener noreferrer">${output}</a>`;
+                const safeHref = sanitizeLinkHref(def.href);
+                if (safeHref) {
+                    const attrs = isInternalHref(safeHref) ? '' : ' target="_blank" rel="noopener noreferrer"';
+                    output = `<a href="${escapeHtml(safeHref)}"${attrs}>${output}</a>`;
+                }
             }
         }
     });
@@ -68,8 +113,12 @@ function renderPortableText(blocks, postTitle = '') {
     blocks.forEach(block => {
         if (block._type !== 'block') return;
         const plain = (block.children || []).map(c => c.text || '').join('').trim();
-        const text = renderChildren(block.children || [], block.markDefs || []);
         const listType = block.listItem || null;
+
+        // Skip empty paragraph/spacer blocks emitted by Sanity
+        if (!plain && !listType) return;
+
+        const text = renderChildren(block.children || [], block.markDefs || []);
 
         // Avoid repeating the article H1 title verbatim at the top of the body
         if (block.style === 'h1' && plain.toLowerCase() === normalizedTitle) {
@@ -268,8 +317,11 @@ async function build() {
             const datePublished = toIsoDate(post.publishedAt);
             const dateModified = toIsoDate(post._updatedAt) || datePublished;
 
+            const metaTitle = escapeHtml(buildMetaTitle(rawTitle));
+            const imageDims = getSanityImageDimensions(post.coverImage?.asset?.url, 1400);
+
             // 1. Replace SEO Meta Tags safely
-            html = html.replace(/<title>.*?<\/title>/g, `<title>${escapedTitle} | Rajkumar Khatua</title>`);
+            html = html.replace(/<title>.*?<\/title>/g, `<title>${metaTitle}</title>`);
             html = html.replace(/<meta name="description" content="[^"]*"\s*\/?>/g, `<meta name="description" content="${escapedShortDesc}" />`);
             html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/g, `<meta name="robots" content="${testPage ? 'noindex, nofollow' : 'index, follow'}" />`);
             html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/g, `<link rel="canonical" href="${escapeHtml(urlSlug)}" />`);
@@ -324,8 +376,9 @@ async function build() {
             html = html.replace('<p id="postExcerpt" class="article-excerpt"></p>', `<p id="postExcerpt" class="article-excerpt">${escapedExcerpt}</p>${structuredFieldsHtml}`);
 
             if (post.coverImage?.asset?.url) {
+                const dimAttrs = imageDims ? ` width="${imageDims.width}" height="${imageDims.height}"` : '';
                 html = html.replace('<div id="coverWrap" class="article-cover-wrap" style="display:none;">', '<div id="coverWrap" class="article-cover-wrap" style="display:block;">');
-                html = html.replace('<img id="postImage" class="article-cover" alt="" />', `<img id="postImage" class="article-cover" src="${escapeHtml(imageUrl)}" alt="${escapedTitle}" />`);
+                html = html.replace('<img id="postImage" class="article-cover" alt="" />', `<img id="postImage" class="article-cover" src="${escapeHtml(imageUrl)}" alt="${escapedTitle}"${dimAttrs} />`);
             }
 
             html = html.replace('<div id="postBody" class="content"></div>', `<div id="postBody" class="content">${bodyHtml}</div>`);

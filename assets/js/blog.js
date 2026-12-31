@@ -27,8 +27,30 @@ const projectId = 'kj3bgy2n';
             });
         }
 
+        function escapeHtml(text = '') {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function isTestSlug(slug = '') {
+            return /test-auto-deployment|draft/i.test(slug);
+        }
+
+        function isSafeUrl(url = '') {
+            try {
+                const parsed = new URL(url, window.location.origin);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (e) {
+                return false;
+            }
+        }
+
         function optimizeSanityImage(url) {
-            if (!url) return '';
+            if (!url || !isSafeUrl(url)) return '';
             const separator = url.includes('?') ? '&' : '?';
             return `${url}${separator}auto=format&fit=max&w=720`;
         }
@@ -36,29 +58,36 @@ const projectId = 'kj3bgy2n';
         async function loadPosts() {
             try {
                 const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                const posts = data.result || [];
+                const posts = (data.result || []).filter(post => {
+                    const slug = post.slug?.current || '';
+                    return slug && !isTestSlug(slug);
+                });
 
-                statusEl.style.display = 'none';
+                if (statusEl) statusEl.style.display = 'none';
 
                 if (!posts.length) {
-                    statusEl.style.display = 'block';
-                    statusEl.className = 'empty-box';
-                    statusEl.textContent = 'No published Case Studies found yet.';
+                    if (statusEl) {
+                        statusEl.style.display = 'block';
+                        statusEl.className = 'empty-box';
+                        statusEl.textContent = 'No published Case Studies found yet.';
+                    }
                     return;
                 }
 
                 blogGrid.innerHTML = posts.map(post => {
                     const imageUrl = optimizeSanityImage(post.coverImage?.asset?.url || '');
-                    const slug = post.slug?.current || '';
-                    const postTitle = post.title || 'Untitled Post';
-                    const excerpt = post.excerpt || 'No excerpt available yet.';
-                    const postDate = formatDate(post.publishedAt);
+                    const slug = encodeURIComponent(post.slug?.current || '');
+                    const postTitle = escapeHtml(post.title || 'Untitled Post');
+                    const excerpt = escapeHtml(post.excerpt || 'No excerpt available yet.');
+                    const postDate = escapeHtml(formatDate(post.publishedAt));
+                    const href = `case-study-${slug}.html`;
 
                     return `
             <article class="blog-card">
               <div class="blog-card-media">
-                ${imageUrl ? `<img src="${imageUrl}" alt="${postTitle}" loading="lazy" decoding="async">` : ''}
+                ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="${postTitle}" loading="lazy" decoding="async">` : ''}
               </div>
               <div class="blog-card-body">
                 <div class="blog-meta">
@@ -66,9 +95,9 @@ const projectId = 'kj3bgy2n';
                   <span class="blog-dot"></span>
                  <span class="blog-label">Case Study</span>
                 </div>
-                <h3 class="blog-card-title"><a href="case-study-${slug}.html" style="color: inherit; text-decoration: none;">${postTitle}</a></h3>
+                <h3 class="blog-card-title"><a href="${href}" style="color: inherit; text-decoration: none;">${postTitle}</a></h3>
                 <p class="blog-card-excerpt">${excerpt}</p>
-                <a class="blog-read" href="case-study-${slug}.html">
+                <a class="blog-read" href="${href}">
                   View Case Study <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
                 </a>
               </div>
@@ -82,9 +111,10 @@ const projectId = 'kj3bgy2n';
                 }
             } catch (error) {
                 console.error('Blog load error:', error);
-                statusEl.style.display = 'block';
-                statusEl.className = 'error-box';
-                statusEl.textContent = 'Failed to load Case Studies. Please try again.';
+                if (statusEl) {
+                    // Keep static pre-rendered cards visible instead of showing a blocking error
+                    statusEl.style.display = 'none';
+                }
             }
         }
 

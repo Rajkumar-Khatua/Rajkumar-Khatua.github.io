@@ -32,8 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const navLinks = document.getElementById('navLinks');
         const navBackdrop = document.getElementById('navBackdrop');
         const navCloseBtn = document.getElementById('navCloseBtn');
-        const themeBtn = document.getElementById('themeToggle');
-        const themeBtnMobile = document.getElementById('themeToggleMobile');
         
         // Scroll Logic
         if (navbar) {
@@ -62,6 +60,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Mobile Menu Logic
         if (menuToggle && navLinks && navBackdrop && navCloseBtn) {
+            menuToggle.setAttribute('aria-expanded', 'false');
+
             function openMenu() {
                 navLinks.classList.add('open');
                 navBackdrop.classList.add('open'); // Some files use 'open', some use 'visible'
@@ -84,6 +84,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             navCloseBtn.addEventListener('click', closeMenu);
             navBackdrop.addEventListener('click', closeMenu);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+                    closeMenu();
+                }
+            });
 
             document.querySelectorAll('.mobile-menu-links a, .mobile-hire-btn').forEach(link => {
                 link.addEventListener('click', closeMenu);
@@ -91,19 +96,40 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Desktop Dropdown Keyboard/Touch Support
+        const isTouchLike = window.matchMedia('(hover: none), (pointer: coarse)').matches;
         document.querySelectorAll('.nav-dropdown').forEach(dd => {
             const trigger = dd.querySelector('.nav-dropdown-toggle');
             if (!trigger) return;
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.addEventListener('click', (e) => {
+                if (isTouchLike && !dd.classList.contains('open')) {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-dropdown.open').forEach(other => {
+                        if (other !== dd) {
+                            other.classList.remove('open');
+                            const ot = other.querySelector('.nav-dropdown-toggle');
+                            if (ot) ot.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                    dd.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
             dd.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     dd.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
                     trigger.blur();
                 }
             });
         });
         document.addEventListener('click', (e) => {
             document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
-                if (!dd.contains(e.target)) dd.classList.remove('open');
+                if (!dd.contains(e.target)) {
+                    dd.classList.remove('open');
+                    const tr = dd.querySelector('.nav-dropdown-toggle');
+                    if (tr) tr.setAttribute('aria-expanded', 'false');
+                }
             });
         });
 
@@ -149,10 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
         Cal.config = Cal.config || {};
         Cal.config.forwardQueryParams = true;
         
-        let initialTheme = localStorage.getItem('theme');
-        if (!initialTheme) {
-            initialTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
+        const initialTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         
         Cal.ns["free-audit"]("ui", {"theme": initialTheme, "cssVarsPerTheme":{"light":{"cal-brand":"#0d1b2a"},"dark":{"cal-brand":"#c8a96e"}},"hideEventTypeDetails":false,"layout":"month_view"});
         
@@ -240,20 +263,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         function loadGoogleAnalytics() {
-            if (window.gtag) return;
+            if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
             const script1 = document.createElement('script');
             script1.async = true;
             script1.src = 'https://www.googletagmanager.com/gtag/js?id=G-TRY624F47L';
             document.head.appendChild(script1);
 
-            const script2 = document.createElement('script');
-            script2.innerHTML = `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-TRY624F47L');
-            `;
-            document.head.appendChild(script2);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', 'G-TRY624F47L');
         }
 
         // 2. Cookie Consent Banner

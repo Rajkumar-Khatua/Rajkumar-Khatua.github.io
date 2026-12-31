@@ -1,4 +1,4 @@
-﻿
+
     // Navbar scroll moved to navbar.js
 
 
@@ -41,8 +41,15 @@
 
       navLinkAnchors.forEach(link => {
         link.classList.remove('active');
-        const href = link.getAttribute('href');
-        if (href === `#${currentSection}`) {
+        const href = link.getAttribute('href') || '';
+        const hash = href.includes('#') ? href.split('#')[1] : '';
+        const targetPage = href.split('#')[0];
+        if (
+          currentSection &&
+          hash === currentSection &&
+          (targetPage === '' || targetPage === 'index.html') &&
+          !link.closest('.nav-dropdown-menu')
+        ) {
           link.classList.add('active');
         }
       });
@@ -74,6 +81,7 @@
       if (statsAnimated) return;
 
       const heroSection = document.getElementById('hero');
+      if (!heroSection) return;
       const rect = heroSection.getBoundingClientRect();
 
       if (rect.top < window.innerHeight * 0.8) {
@@ -81,7 +89,7 @@
           if (index === 0) animateCount(el, 15, '+');
           if (index === 1) animateCount(el, 60, '%');
           if (index === 2) animateCount(el, 20, 'h');
-          if (index === 3) animateCount(el, 6, '+');
+          if (index === 3) animateCount(el, 500, '+');
         });
         statsAnimated = true;
       }
@@ -92,7 +100,7 @@
 
 
 
-    const stickyCta = document.getElementById('stickyCta');
+    const stickyCta = document.getElementById('freeAuditBtn') || document.getElementById('stickyCta');
 
     function toggleStickyCta() {
       if (!stickyCta) return;
@@ -261,15 +269,17 @@ if (magnetForm) {
   });
 }
 
-closeBtn.addEventListener('click', () => {
+if (closeBtn && modal) {
+  closeBtn.addEventListener('click', () => {
     modal.classList.remove('active');
-});
+  });
 
-modal.addEventListener('click', (e) => {
+  modal.addEventListener('click', (e) => {
     if (e.target === modal) {
-        modal.classList.remove('active');
+      modal.classList.remove('active');
     }
-});
+  });
+}
 
 
 // Removed dead tsParticles logic as it's handled by network.js on canvas
@@ -295,42 +305,54 @@ document.querySelectorAll('.faq-question').forEach(button => {
       answer.style.maxHeight = null;
     }
   });
+});
 
-  // ── Urgency strip dismiss & responsive position logic
-  const urgencyStrip = document.getElementById('urgencyStrip');
-  const urgencyClose = document.getElementById('urgencyClose');
-  const navbarEl = document.getElementById('navbar');
+// ── Urgency strip dismiss & responsive position logic
+const urgencyStrip = document.getElementById('urgencyStrip');
+const urgencyClose = document.getElementById('urgencyClose');
+const navbarEl = document.getElementById('navbar');
 
-  function syncNavbarPosition() {
-    if (!navbarEl) return;
-    if (urgencyStrip && !urgencyStrip.classList.contains('hidden')) {
-      const h = urgencyStrip.offsetHeight;
-      navbarEl.style.top = h + 'px';
-    } else {
-      navbarEl.style.top = '0px';
+function syncNavbarPosition() {
+  if (!navbarEl) return;
+  if (urgencyStrip && !urgencyStrip.classList.contains('hidden')) {
+    const h = urgencyStrip.offsetHeight;
+    navbarEl.style.top = h + 'px';
+  } else {
+    navbarEl.style.top = '0px';
+  }
+}
+
+if (urgencyStrip) {
+  const nyExpires = urgencyStrip.getAttribute('data-ny-expires');
+  if (nyExpires && Date.now() >= Date.parse(nyExpires)) {
+    urgencyStrip.classList.remove('urgency-ny2027');
+    const urgencyText = document.getElementById('urgencyText');
+    const urgencyLink = document.getElementById('urgencyLink');
+    if (urgencyText) {
+      urgencyText.innerHTML = '&#9889; Limited availability &mdash; <strong>1 project slot open this quarter</strong>';
+    }
+    if (urgencyLink) {
+      urgencyLink.innerHTML = 'Book Your Audit &rarr;';
     }
   }
-
-  if (urgencyStrip) {
-    if (sessionStorage.getItem('urgencyDismissed')) {
+  if (sessionStorage.getItem('urgencyDismissed')) {
+    urgencyStrip.classList.add('hidden');
+    if (navbarEl) {
+      navbarEl.classList.add('urgency-hidden');
+      navbarEl.style.top = '0px';
+    }
+  } else {
+    syncNavbarPosition();
+    window.addEventListener('resize', syncNavbarPosition);
+  }
+  if (urgencyClose) {
+    urgencyClose.addEventListener('click', () => {
       urgencyStrip.classList.add('hidden');
       if (navbarEl) {
         navbarEl.classList.add('urgency-hidden');
         navbarEl.style.top = '0px';
       }
-    } else {
-      syncNavbarPosition();
-      window.addEventListener('resize', syncNavbarPosition);
-    }
-    if (urgencyClose) {
-      urgencyClose.addEventListener('click', () => {
-        urgencyStrip.classList.add('hidden');
-        if (navbarEl) {
-          navbarEl.classList.add('urgency-hidden');
-          navbarEl.style.top = '0px';
-        }
-        sessionStorage.setItem('urgencyDismissed', '1');
-      });
-    }
+      sessionStorage.setItem('urgencyDismissed', '1');
+    });
   }
-});
+}

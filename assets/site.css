@@ -1,4 +1,4 @@
-﻿    :root {
+    :root {
       --bg: #f5f3ef;
       --bg2: #edeae4;
       --bg3: #e4e0d8;
@@ -440,6 +440,11 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s ease, transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .sticky-cta.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .sticky-cta:hover {
@@ -2614,6 +2619,10 @@
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 .urgency-strip.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.urgency-strip.urgency-ny2027 {
+  background: linear-gradient(90deg, #0d1b2a 0%, #152b44 50%, #0d1b2a 100%);
+  border-bottom: 1px solid rgba(200,169,110,0.75);
+}
 .urgency-strip strong { color: #c8a96e; }
 .urgency-link {
   color: #c8a96e; text-decoration: none; font-weight: 600; font-size: 0.82rem;

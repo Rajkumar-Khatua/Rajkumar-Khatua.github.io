@@ -35,12 +35,33 @@ const projectId = 'kj3bgy2n';
         }
 
         function escapeHtml(text) {
-            return text
+            return String(text || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        function sanitizeLinkHref(href) {
+            if (!href) return null;
+            if (href.startsWith('/') || href.startsWith('#')) return href;
+            try {
+                const parsed = new URL(href, window.location.origin);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:') {
+                    return parsed.href;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function isInternalHref(href) {
+            try {
+                const parsed = new URL(href, window.location.origin);
+                return parsed.hostname === 'rajkumarkhatua.me' || parsed.origin === window.location.origin;
+            } catch (e) {
+                return true;
+            }
         }
 
         function applyMarks(text, marks = [], markDefs = []) {
@@ -54,7 +75,11 @@ const projectId = 'kj3bgy2n';
                 } else {
                     const def = markDefs.find(defItem => defItem._key === mark);
                     if (def && def._type === 'link' && def.href) {
-                        output = `<a href="${def.href}" target="_blank" rel="noopener noreferrer">${output}</a>`;
+                        const safeHref = sanitizeLinkHref(def.href);
+                        if (safeHref) {
+                            const attrs = isInternalHref(safeHref) ? '' : ' target="_blank" rel="noopener noreferrer"';
+                            output = `<a href="${escapeHtml(safeHref)}"${attrs}>${output}</a>`;
+                        }
                     }
                 }
             });
@@ -85,8 +110,11 @@ const projectId = 'kj3bgy2n';
             blocks.forEach(block => {
                 if (block._type !== 'block') return;
 
-                const text = renderChildren(block.children || [], block.markDefs || []);
+                const plain = (block.children || []).map(c => c.text || '').join('').trim();
                 const listType = block.listItem || null;
+                if (!plain && !listType) return;
+
+                const text = renderChildren(block.children || [], block.markDefs || []);
 
                 if (listType) {
                     if (currentListType !== listType) {
@@ -102,8 +130,6 @@ const projectId = 'kj3bgy2n';
 
                 switch (block.style) {
                     case 'h1':
-                        html += `<h1>${text}</h1>`;
-                        break;
                     case 'h2':
                         html += `<h2>${text}</h2>`;
                         break;
@@ -129,7 +155,7 @@ const projectId = 'kj3bgy2n';
             return html;
         }
 
-        const query = encodeURIComponent(`*[_type == "post" && slug.current == "${slug}"][0]{
+        const query = encodeURIComponent(`*[_type == "post" && slug.current == $slug][0]{
       title,
       excerpt,
       publishedAt,
@@ -141,7 +167,7 @@ const projectId = 'kj3bgy2n';
       }
     }`);
 
-        const url = `https://${projectId}.api.sanity.io/v2023-05-03/data/query/${dataset}?query=${query}`;
+        const url = `https://${projectId}.api.sanity.io/v2023-05-03/data/query/${dataset}?query=${query}&$slug=${encodeURIComponent(JSON.stringify(slug))}`;
 
         async function loadPost() {
             try {
