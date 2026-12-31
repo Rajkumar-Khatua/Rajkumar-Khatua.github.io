@@ -2627,6 +2627,10 @@ body:has(.sticky-cta) .scroll-to-top {
 .urgency-strip strong { color: #c8a96e; }
 
 /* ── Temporary New Year 2027 Hero Accent (remove Jan 8, 2027) ── */
+#hero.hero-ny2027 #dataNetworkCanvas {
+  display: none;
+}
+
 .ny2027-canvas {
   position: absolute;
   inset: 0;
@@ -2643,7 +2647,7 @@ body:has(.sticky-cta) .scroll-to-top {
   font-family: 'Jost', sans-serif;
   font-size: 0.76rem;
   font-weight: 500;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #a9833a;
   background: linear-gradient(
@@ -2655,11 +2659,18 @@ body:has(.sticky-cta) .scroll-to-top {
   background-size: 220% 100%;
   border: 1px solid rgba(200, 169, 110, 0.42);
   border-radius: 999px;
-  padding: 0.36rem 0.9rem;
+  padding: 0.4rem 0.95rem;
   margin-bottom: 0.85rem;
+  line-height: 1.35;
   width: fit-content;
   max-width: 100%;
+  box-sizing: border-box;
   animation: ny2027Shimmer 5.5s ease-in-out infinite, ny2027FadeUp 0.9s ease both;
+}
+
+.ny2027-text {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .ny2027-greeting strong {
@@ -2685,8 +2696,10 @@ body:has(.sticky-cta) .scroll-to-top {
 
 .ny2027-star {
   display: inline-block;
+  flex-shrink: 0;
   color: #c8a96e;
   font-size: 0.86rem;
+  line-height: 1;
   animation: ny2027Pulse 2.8s ease-in-out infinite;
 }
 
@@ -2727,10 +2740,43 @@ body:has(.sticky-cta) .scroll-to-top {
 
 @media (max-width: 768px) {
   .ny2027-greeting {
-    font-size: 0.66rem;
-    letter-spacing: 0.06em;
-    padding: 0.32rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    padding: 0.42rem 0.8rem;
+    border-radius: 10px;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+    max-width: 100%;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 420px) {
+  .ny2027-greeting {
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
+    padding: 0.38rem 0.65rem;
+    gap: 0.35rem;
+  }
+
+  .ny2027-sep {
+    display: none;
+  }
+
+  .ny2027-sub {
+    display: block;
   }
 }
 

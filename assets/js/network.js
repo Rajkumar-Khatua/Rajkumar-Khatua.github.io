@@ -1,8 +1,14 @@
 
 const canvas = document.getElementById("dataNetworkCanvas");
 const hero = document.getElementById("hero");
+const NY2027_PAUSE_UNTIL = Date.parse("2027-01-08T00:00:00+05:30");
+const ny2027Active = Date.now() < NY2027_PAUSE_UNTIL;
 
-if (canvas && hero) {
+if (canvas && ny2027Active) {
+    canvas.style.display = "none";
+}
+
+if (canvas && hero && !ny2027Active) {
     const ctx = canvas.getContext("2d");
     let particlesArray;
 
