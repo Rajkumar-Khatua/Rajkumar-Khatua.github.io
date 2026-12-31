@@ -7,6 +7,10 @@
 - [Zoho Books & Xero Financial Analytics](https://rajkumarkhatua.me/zoho-books-xero-financial-analytics.html): Multi-currency P&L, cash flow visibility, AR aging, draft billing pipeline, customer payment behavior, and VAT/GST analytics.
 - [Power BI Development](https://rajkumarkhatua.me/power-bi-developer.html): DAX modeling, Power Query ETL pipelines, SQL semantic layers, and executive-ready Power BI dashboards for global teams.
 
+## Guides & Solution Pages
+- [Zoho Analytics vs Power BI (2027 Guide)](https://rajkumarkhatua.me/zoho-analytics-vs-power-bi.html): Objective side-by-side comparison covering connectors, SQL vs DAX modeling, governance, pricing tradeoffs, and hybrid setups.
+- [Zoho CRM Sales Dashboard Setup](https://rajkumarkhatua.me/zoho-crm-sales-dashboard.html): Executive Zoho CRM + Zoho Analytics dashboards covering pipeline velocity, stage conversion, source attribution, rep KPIs, and Zoho Books reconciliation.
+
 ## Case Studies & Proof of Work
 - [All Case Studies](https://rajkumarkhatua.me/blog.html)
 - [Sales Performance Analytics in Power BI (Global E-Commerce)](https://rajkumarkhatua.me/case-study-turning-raw-transactional-data-executive-ready-power-bi-solution.html)
