@@ -275,6 +275,65 @@ document.addEventListener("DOMContentLoaded", () => {
             window.gtag('config', 'G-TRY624F47L');
         }
 
+        // Consent-gated GA4 custom event helper (used by navbar.js and index.js)
+        window.trackEvent = function(eventName, params) {
+            if (localStorage.getItem('cookieConsent') !== 'accepted') return;
+            if (typeof window.gtag !== 'function') return;
+            window.gtag('event', eventName, params || {});
+        };
+
+        function getAuditLocation(el) {
+            if (el.id === 'navFreeAuditBtn' || el.closest('#navbar')) return 'nav';
+            if (el.closest('.mobile-menu')) return 'mobile_menu';
+            if (el.id === 'freeAuditBtn' || el.classList.contains('sticky-cta')) return 'sticky_cta';
+            if (el.closest('#hero')) return 'hero';
+            if (el.closest('.case-study-cta-box')) return 'case_study_cta';
+            if (el.closest('.svc-cta-box')) return 'service_cta';
+            if (el.closest('.svc-hero')) return 'service_hero';
+            return 'page_cta';
+        }
+
+        // Sitewide delegated click tracking (only sends after cookie consent)
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (!target || typeof target.closest !== 'function') return;
+
+            const calEl = target.closest('[data-cal-link]');
+            if (calEl) {
+                window.trackEvent('book_audit_click', {
+                    location: getAuditLocation(calEl),
+                    page_path: window.location.pathname
+                });
+                return;
+            }
+
+            const linkEl = target.closest('a[href]');
+            if (!linkEl) return;
+            const href = (linkEl.getAttribute('href') || '').trim();
+            const lower = href.toLowerCase();
+
+            if (lower.includes('analytics.zoho.')) {
+                window.trackEvent('live_demo_click', {
+                    link_url: href,
+                    page_path: window.location.pathname
+                });
+                return;
+            }
+
+            let platform = '';
+            if (lower.startsWith('mailto:')) platform = 'email';
+            else if (lower.includes('linkedin.com/')) platform = 'linkedin';
+            else if (lower.includes('upwork.com/')) platform = 'upwork';
+            else if (lower.includes('github.com/')) platform = 'github';
+
+            if (platform) {
+                window.trackEvent('outbound_contact_click', {
+                    platform,
+                    page_path: window.location.pathname
+                });
+            }
+        });
+
         // 2. Cookie Consent Banner
         const consentState = localStorage.getItem('cookieConsent');
         if (consentState === 'accepted' || consentState === 'true') {

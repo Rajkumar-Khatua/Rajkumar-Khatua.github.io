@@ -161,6 +161,12 @@
           });
 
           if (response.ok) {
+            if (typeof window.trackEvent === 'function') {
+              window.trackEvent('contact_form_submit', {
+                form_name: 'contact_inquiry',
+                page_path: window.location.pathname
+              });
+            }
             form.reset();
             form.style.display = 'none';
             success.style.display = 'block';
@@ -235,6 +241,12 @@ if (magnetForm) {
       });
 
       if (response.ok) {
+        if (typeof window.trackEvent === 'function') {
+          window.trackEvent('checklist_download', {
+            asset_name: '5-Point-Zoho-Analytics-Audit-Checklist.pdf',
+            page_path: window.location.pathname
+          });
+        }
         magnetForm.reset();
         magnetForm.style.display = 'none';
         magnetSuccess.style.display = 'block';
